@@ -1,23 +1,18 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { VideogameService } from './services/videogame';
-import { Videogame } from './models/videogame.model';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { AuthService } from './services/auth';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouterLink],
   selector: 'app-root',
-  styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App  implements OnInit{
-  private videogameService = inject(VideogameService);
+export class App{
+  authService = inject(AuthService);
+  private router = inject(Router);
 
-  videogames = signal<Videogame[]>([]);
-
-  ngOnInit(): void {
-    this.videogameService.getAllVideoGames().subscribe({
-      next: (data) => this.videogames.set(data),
-      error: (err) => console.error('Error conectando con Spring Boot:',err)
-    });
+  onLogout(): void{
+    this.authService.logout();
+    this.router.navigate(['/login']);
   }
 }
