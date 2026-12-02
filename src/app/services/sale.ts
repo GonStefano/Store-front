@@ -11,7 +11,7 @@ import { buildPageParams } from '../utils/page-params';
 })
 export class Sale {
     private http = inject(HttpClient);
-    private apiUrl = `${environment.apiUrl}/sales`;
+    private apiUrl = `${environment.apiUrl}/sale`;
 
     createSale(sale: SaleRequest): Observable<SaleResponse> {
         return this.http.post<SaleResponse>(this.apiUrl, sale)

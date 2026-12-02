@@ -1,4 +1,4 @@
-export interface PageMetada{
+export interface PageMetadata{
     size: number;
     number: number;
     totalElements: number;
@@ -7,7 +7,7 @@ export interface PageMetada{
 
 export interface PageResponse<T> {
     content: T[];
-    page: PageMetada;
+    page: PageMetadata;
 }
 
 export interface PageQuery {

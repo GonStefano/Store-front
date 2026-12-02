@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { DeveloperResponse } from '../../models/developer.model';
-import { PageMetada } from '../../models/page.model';
+import { PageMetadata } from '../../models/page.model';
 import { Developer } from '../../services/developer';
 import { Pagination } from '../../pagination/pagination/pagination';
 
@@ -13,7 +13,7 @@ export class Developers implements OnInit{
   private developerService = inject(Developer);
 
   developers = signal<DeveloperResponse[]>([]);
-  pageInfo = signal<PageMetada>({
+  pageInfo = signal<PageMetadata>({
     size: 12,
     number: 0,
     totalElements: 0,

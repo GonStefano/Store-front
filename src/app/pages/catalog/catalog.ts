@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { VideogameService } from '../../services/videogame';
 import { VideogameResponse } from '../../models/videogame.model';
-import { PageMetada } from '../../models/page.model';
+import { PageMetadata } from '../../models/page.model';
 import { Pagination } from '../../pagination/pagination/pagination';
 
 @Component({
@@ -13,7 +13,7 @@ export class Catalog implements OnInit{
   private videogameService = inject(VideogameService);
 
   videogames = signal<VideogameResponse[]>([]);
-  pageInfo = signal<PageMetada>({
+  pageInfo = signal<PageMetadata>({
     size: 12,
     number:0,
     totalElements: 0,

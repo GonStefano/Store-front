@@ -1,12 +1,12 @@
 import { Component, computed, input, output } from '@angular/core';
-import { PageMetada } from '../../models/page.model';
+import { PageMetadata } from '../../models/page.model';
 
 @Component({
   selector: 'app-pagination',
   templateUrl: './pagination.html',
 })
 export class Pagination {
-  page = input.required<PageMetada>();
+  page = input.required<PageMetadata>();
   itemLabel = input('elementos');
   pageChange = output<number>();
 

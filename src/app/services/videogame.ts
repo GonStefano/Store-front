@@ -11,7 +11,7 @@ import { buildPageParams } from '../utils/page-params';
 })
 export class VideogameService {
     private http = inject(HttpClient);
-    private apiUrl = `${environment.apiUrl}/videogames`;
+    private apiUrl = `${environment.apiUrl}/videogame`;
 
     createVideogames(game: VideogameRequest): Observable<VideogameResponse> {
         return this.http.post<VideogameResponse>(this.apiUrl, game);
