@@ -1,0 +1,24 @@
+@if (page().totalPages > 0) {
+          <div class="mt-8 flex items-center justify-center gap-4">
+            <button
+              type="button"
+              (click)="pageChange.emit(page().number - 1)"
+              [disabled]="isFirst()"
+              class="px-4 py-2 rounded bg-slate-800 border border-slate-700 disabled:opacity-40">
+              Anterior
+            </button>
+    
+            <span class="text-sm text-slate-300">
+              Página {{ page().number + 1 }} de {{ page().totalPages }}
+              ({{ page().totalElements }} {{ itemLabel() }})
+            </span>
+    
+            <button
+              type="button"
+              (click)="pageChange.emit(page().number + 1)"
+              [disabled]="isLast()"
+              class="px-4 py-2 rounded bg-slate-800 border border-slate-700 disabled:opacity-40">
+              Siguiente
+            </button>
+          </div>
+        }

@@ -3,13 +3,19 @@ export interface LoginRequest {
     password: string;
 }
 
+export interface AdminUserCreateRequest {
+    username: string;
+    password: string;
+    rol: string;
+}
+
 // Lo que devuelve el backend en /auth/login
 export interface TokenResponse {
     token: string;
 }
 
 // Lo que devuelve el backend en /auth/me
-export interface UserProfile {
+export interface UserResponse {
     id: number;
     username: string;
     role: string;

@@ -1,18 +1,9 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
-import { AuthService } from './services/auth';
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet],
   selector: 'app-root',
   templateUrl: './app.html',
 })
-export class App{
-  authService = inject(AuthService);
-  private router = inject(Router);
-
-  onLogout(): void{
-    this.authService.logout();
-    this.router.navigate(['/login']);
-  }
-}
+export class App{}

@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Observable, switchMap, tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { AuthResponse, LoginRequest, TokenResponse, UserProfile } from '../models/auth.model';
+import { AuthResponse, LoginRequest } from '../models/auth.model';
 
 @Injectable({
     providedIn: 'root'

@@ -1,36 +1,63 @@
-<div class="min-h-screen bg-slate-900 text-white p-8">
-  <header class="max-w-6xl mx-auto mb-10 flex justify-between items-center border-b border-slate-700 pb-6">
+<div class="space-y-6">
+  <!-- Cabecera limpia -->
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-zinc-200">
     <div>
-      <p class="text-slate-400 text-sm">Catalogo oficial en tiempo real</p>
+      <h1 class="text-2xl font-semibold tracking-tight text-zinc-900">Catálogo</h1>
+      <p class="text-sm text-zinc-500 mt-1">Disponibilidad y precios actualizados en tienda.</p>
     </div>
-  </header>
+    <span class="text-xs font-medium text-zinc-500 bg-white border border-zinc-200 px-3 py-1.5 rounded-md tabular-nums">
+      {{ videogames().length }} títulos registrados
+    </span>
+  </div>
 
-  <main class="max-w-6xl mx-auto">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      @for (game of videogames(); track game.id){
-        <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 shadow-lg hover:border-indigo-500 transition">
-          <div class="flex justify-between items-start mb-3">
-            <span class="text-xs font-semibold uppercase px-2.5 py-1 rounded bg-indigo-500/20 text-indigo-300">
-              {{ game.platform}}
-            </span>
-            <span class="text-xl font-bold text-emerald-400">
-              {{ game.price }}
-            </span>
-          </div>
-          <h2 class="text-xl font-bold mb-1"> {{ game.title }} </h2>
-          <p class="text-slate-400 text-sm mb-4">{{ game.category }}</p>
-
-          <div class="pt-4 border-t border-slate-700 flex justify-between items-center text-sm">
-            <span [class]="game.stock > 0 ? 'text-slate-300' : 'text-rose-400 font-semibold'">
-              {{ game.stock > 0 ? 'Stock: ' + game.stock + ' uds.' : 'Agotado' }}
-            </span>
-          </div>
-        </div>
-      } @empty {
-        <p class="text-slate-400 col-span-3 text-center py-12">
-          No hay videojuegos cargados todavía o el servidor Spring Boot está apagado.
-        </p>
-      }
-    </div>
-  </main>
+  <!-- Tabla minimalista (mucho más limpia para gestión que tarjetas con degradados) -->
+  <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-2xs">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+          <th class="py-3 px-4">Título</th>
+          <th class="py-3 px-4">Plataforma</th>
+          <th class="py-3 px-4">Género</th>
+          <th class="py-3 px-4">Estado</th>
+          <th class="py-3 px-4 text-right">Precio</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-zinc-100 text-sm">
+        @for (game of videogames(); track game.id) {
+          <tr class="hover:bg-zinc-50/80 transition">
+            <td class="py-3.5 px-4 font-medium text-zinc-900">{{ game.title }}</td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-zinc-100 text-zinc-700">
+                {{ game.platform }}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-zinc-500">{{ game.platform }}</td>
+            <td class="py-3.5 px-4">
+              @if (game.stock > 0) {
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20 tabular-nums">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  {{ game.stock }} en stock
+                </span>
+              } @else {
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20">
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                  Agotado
+                </span>
+              }
+            </td>
+            <td class="py-3.5 px-4 text-right font-medium text-zinc-900 tabular-nums">
+              {{ game.price.toFixed(2) }} €
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="py-12 text-center text-sm text-zinc-500">
+              No hay videojuegos registrados todavía.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination [page]="pageInfo()" itemLabel="juegos" (pageChange)="loadPage($event)"/>
 </div>
