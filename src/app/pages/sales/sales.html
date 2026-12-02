@@ -1,0 +1,46 @@
+<div class="space-y-6">
+  <!-- Cabecera limpia -->
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-zinc-200">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-zinc-900">Ventas</h1>
+    </div>
+    <span class="text-xs font-medium text-zinc-500 bg-white border border-zinc-200 px-3 py-1.5 rounded-md tabular-nums">
+      {{ sale().length }} Ventas registrados
+    </span>
+  </div>
+
+  <!-- Tabla minimalista (mucho más limpia para gestión que tarjetas con degradados) -->
+  <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-2xs">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+          <th class="py-3 px-4">Fecha de compra</th>
+          <th class="py-3 px-4">Cliente</th>
+          <th class="py-3 px-4">Total</th>
+          <th class="py-3 px-4">VideoJuegos</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-zinc-100 text-sm">
+        @for (sal of sale(); track sal.id) {
+          <tr class="hover:bg-zinc-50/80 transition">
+            <td class="py-3.5 px-4 font-medium text-zinc-900">{{ sal.saleDate }}</td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-zinc-100 text-zinc-700">
+                {{ sal.customerName }}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-zinc-500">{{ sal.total }}</td>
+            <td class="py-3.5 px-4">{{ sal.videoGameTitles.length }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="py-12 text-center text-sm text-zinc-500">
+              No hay ventas registrados.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination [page]="pageInfo()" itemLabel="desarrolladora" (pageChange)="loadPage($event)"/>
+</div>

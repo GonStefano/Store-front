@@ -32,7 +32,7 @@ export class MainLayout {
         return true;
       })
       .sort((a, b) => a.order - b.order);
-    const sections = ['Tienda','Gestion'] as const;
+    const sections = ['Tienda','Gestión'] as const;
     return sections
       .map(title => ({
         title,

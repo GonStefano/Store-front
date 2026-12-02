@@ -3,12 +3,13 @@ import { Catalog } from './pages/catalog/catalog';
 import { Login } from './pages/login/login';
 import { MainLayout } from './layouts/main-layout/main-layout';
 import { MenuMeta } from './models/menu.model';
-import { LucideAppWindowMac, LucideBuilding, LucideLayoutGrid, LucidePackage, LucideShoppingBag, LucideUsers } from '@lucide/angular';
-import { Sale } from './services/sale';
-import { Developer } from './services/developer';
+import { LucideAppWindowMac, LucideBuilding, LucideLayoutGrid, LucideShoppingBag, LucideUsers } from '@lucide/angular';
+import { Sales } from './pages/sales/sales';
+import { Customers } from './pages/customers/customers';
 import { adminGuard, authGuard } from './guards/auth.guard';
-import { Customer } from './services/customer';
-import { Admin } from './services/admin';
+import { Developers } from './pages/developers/developers';
+import { Admin } from './pages/admin/admin';
+
 
 
 export const routes: Routes = [
@@ -32,19 +33,19 @@ export const routes: Routes = [
         },
         {
           path: 'sales',
-          component: Sale,
+          component: Sales,
           data: {
             menu: {
-              label: 'Catálogo',
+              label: 'Ventas',
               section: 'Tienda',
-              order: 1,
+              order: 2,
               icon: LucideShoppingBag
             } satisfies MenuMeta
           }
         },
         {
           path: 'customers',
-          component: Customer,
+          component: Customers,
           canActivate: [authGuard],
           data: {
             menu: {
@@ -58,7 +59,7 @@ export const routes: Routes = [
         },
         {
           path: 'developers',
-          component: Developer,
+          component: Developers,
           canActivate: [authGuard],
           data: {
             menu: {
