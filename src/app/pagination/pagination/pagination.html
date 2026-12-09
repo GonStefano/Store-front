@@ -4,7 +4,7 @@
               type="button"
               (click)="pageChange.emit(page().number - 1)"
               [disabled]="isFirst()"
-              class="px-4 py-2 rounded bg-slate-800 border border-slate-700 disabled:opacity-40">
+              class="px-4 py-2 rounded bg-slate-800 border border-slate-700 disabled:opacity-40 text-white">
               Anterior
             </button>
     
@@ -17,7 +17,7 @@
               type="button"
               (click)="pageChange.emit(page().number + 1)"
               [disabled]="isLast()"
-              class="px-4 py-2 rounded bg-slate-800 border border-slate-700 disabled:opacity-40">
+              class="px-4 py-2 rounded bg-slate-800 border border-slate-700 disabled:opacity-40 text-white">
               Siguiente
             </button>
           </div>

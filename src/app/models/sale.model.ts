@@ -2,7 +2,7 @@ export interface SaleResponse {
     id: number;
     saleDate: string;
     customerName: string;
-    videoGameTitles: string[];
+    videogameTitles: string[];
     total: number;
 }
 

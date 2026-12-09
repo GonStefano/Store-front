@@ -24,10 +24,10 @@ export class Developer {
     }
 
     deleteDeveloper(id : number): Observable<void>{
-        return this.http.delete<void>(`${this.http}/${id}`);
+        return this.http.delete<void>(`${this.apiUrl}/${id}`);
     }
 
     updateDeveloper(id: number, dev: DeveloperRequest): Observable<void>{
-        return  this.http.put<void>(`${this.http}/${id}`, dev)
+        return  this.http.put<void>(`${this.apiUrl}/${id}`, dev)
     }
 }

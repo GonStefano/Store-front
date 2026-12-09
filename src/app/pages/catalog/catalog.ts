@@ -3,25 +3,58 @@ import { VideogameService } from '../../services/videogame';
 import { VideogameResponse } from '../../models/videogame.model';
 import { PageMetadata } from '../../models/page.model';
 import { Pagination } from '../../pagination/pagination/pagination';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthService } from '../../services/auth';
+import { Developer } from '../../services/developer';
+import { DeveloperResponse } from '../../models/developer.model';
+import { Modal } from '../../components/modal/modal';
+import { LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
 
 @Component({
-  imports: [Pagination],
+  imports: [Pagination, ReactiveFormsModule, Modal, LucidePlus, LucideTrash, LucidePencil],
   selector: 'app-catalog',
   templateUrl: './catalog.html',
 })
 export class Catalog implements OnInit{
   private videogameService = inject(VideogameService);
+  private developerService = inject(Developer);
+  private fb = inject(FormBuilder);
+  authService = inject(AuthService);
 
   videogames = signal<VideogameResponse[]>([]);
+  developers = signal<DeveloperResponse[]>([]);
   pageInfo = signal<PageMetadata>({
     size: 12,
     number:0,
     totalElements: 0,
     totalPages: 0
-  })
+  });
+
+  isFormModalOpen = signal<boolean>(false);
+  editingId = signal<number | null>(null);
+  gameToDelete = signal<VideogameResponse | null>(null);
+  errorMessage = signal<string | null>(null);
+
+  gameForm = this.fb.nonNullable.group({
+    title: ['', Validators.required],
+    platform: ['PS5', Validators.required],
+    category: ['', Validators.required],
+    price: [0, [Validators.required, Validators.min(0)]],
+    stock: [1, [Validators.required, Validators.min(0)]],
+    releaseDate: ['', Validators.required],
+    developerId: [0, [Validators.required, Validators.min(1)]]
+  });
 
   ngOnInit(): void {
     this.loadPage(0);
+    if(this.authService.isAdmin()){
+      this.developerService.getAllDevelopers({ page:0, size: 100 }).subscribe({
+        next: (res) => {
+          this.developers.set(res.content);
+        },
+        error: (err) => console.error('Error conectando con Spring Boot:', err)
+      })
+    }
   }
 
   loadPage(page: number): void{
@@ -33,6 +66,89 @@ export class Catalog implements OnInit{
         this.pageInfo.set(res.page);
       },
       error: (err) => console.error('Error conectando con Spring Boot:', err)
+    });
+  }
+
+  openCreateModal(): void{
+    this.editingId.set(null);
+    this.errorMessage.set(null);
+    this.gameForm.reset({
+      title: '',
+      platform: 'PS5',
+      category: '',
+      price: 0,
+      stock: 1,
+      releaseDate: '',
+      developerId: 0
+    });
+    this.isFormModalOpen.set(true);
+  }
+
+  openEditModal(game: VideogameResponse): void{
+    this.editingId.set(game.id);
+    this.errorMessage.set(null);
+
+    const matchedDev = this.developers().find(d => d.name === game.developerName);
+
+    this.gameForm.patchValue({
+      title: game.title,
+      platform: game.platform,
+      category: game.category,
+      price: game.price,
+      stock: game.stock,
+      releaseDate: game.releaseDate,
+      developerId:matchedDev?.id ?? 0
+    });
+    this.isFormModalOpen.set(true);
+  }
+
+  closeFormModal(): void{
+    this.isFormModalOpen.set(false);
+    this.editingId.set(null);
+  }
+
+  onSubmit(): void{
+    if(this.gameForm.invalid) return;
+
+    const payload = this.gameForm.getRawValue();
+    const id = this.editingId();
+
+    if(id === null) {
+      this.videogameService.createVideogames(payload).subscribe({
+        next: (created) => {
+          this.videogames.update(list => [...list, created]);
+          this.closeFormModal();
+        },
+        error: (err) => this.errorMessage.set(err.error?.message || 'Error al crear el videojuego.')
+      });
+    } else {
+      this.videogameService.updateVideogame(id, payload).subscribe({
+        next: (updated) => {
+          this.videogames.update(list => list.map(g => g.id === id? updated : g));
+          this.closeFormModal();
+        },
+        error: (err) => this.errorMessage.set(err.error?.message || 'Error al actualizar el videojuego.')
+      });
+    }
+  }
+
+  askDelete(game: VideogameResponse): void{
+    this.errorMessage.set(null);
+    this.gameToDelete.set(game);
+  }
+
+  confirmDelete(): void{
+    const target = this.gameToDelete();
+    if(!target) return;
+
+    this.videogameService.deleteVideogame(target.id).subscribe({
+      next: () => {
+        this.videogames.update(list => list.filter(g => g.id !== target.id));
+        this.gameToDelete.set(null);
+      },
+      error: () => {
+        this.errorMessage.set('No se puede eliminar este juego porque tiene ventas asociadas.')
+      }
     });
   }
 }

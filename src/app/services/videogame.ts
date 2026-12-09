@@ -46,4 +46,8 @@ export class VideogameService {
     deleteVideogame(id: number): Observable<void> {
         return this.http.delete<void>(`${this.apiUrl}/${id}`);
     }
+
+    updateVideogame(id: number, game: VideogameRequest): Observable<VideogameResponse>{
+        return this.http.put<VideogameResponse>(`${this.apiUrl}/${id}`,game);
+    }
 }
