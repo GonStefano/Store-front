@@ -3,22 +3,39 @@ import { DeveloperResponse } from '../../models/developer.model';
 import { PageMetadata } from '../../models/page.model';
 import { Developer } from '../../services/developer';
 import { Pagination } from '../../pagination/pagination/pagination';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Modal } from '../../components/modal/modal';
+import { LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
+import { AuthService } from '../../services/auth';
 
 @Component({
-  imports: [Pagination],
+  imports: [Pagination, ReactiveFormsModule, Modal, LucidePlus, LucideTrash, LucidePencil],
   selector: 'app-developers',
   templateUrl: './developers.html',
 })
 export class Developers implements OnInit{
   private developerService = inject(Developer);
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService)
 
-  developers = signal<DeveloperResponse[]>([]);
+  developer = signal<DeveloperResponse[]>([]);
   pageInfo = signal<PageMetadata>({
     size: 12,
     number: 0,
     totalElements: 0,
     totalPages: 0
-  })
+  });
+
+  isFormModalOpen = signal<boolean>(false);
+  editingId = signal<number | null>(null);
+  developerToDelete = signal<DeveloperResponse | null>(null);
+  errorMessage = signal<string | null>(null);
+
+  developerForm = this.fb.nonNullable.group({
+    name: ['', Validators.required],
+    country: ['', Validators.required],
+    website: ['', Validators.required]
+  });
 
   ngOnInit(): void {
     this.loadPage(0);
@@ -29,10 +46,85 @@ export class Developers implements OnInit{
       .getAllDevelopers({ page, size: this.pageInfo().size})
       .subscribe({
         next: (res) => {
-          this.developers.set(res.content);
+          this.developer.set(res.content);
           this.pageInfo.set(res.page);
         }
       })
+  }
+
+  openCreateModal(): void{
+    if(!this.authService.isAdmin()) return;
+    this.editingId.set(null);
+    this.errorMessage.set(null);
+    this.developerForm.reset({
+      name: '',
+      country: '',
+      website: ''
+    });
+    this.isFormModalOpen.set(true);
+  }
+
+  openEditModal(developer:DeveloperResponse): void{
+    if(!this.authService.isAdmin()) return;
+    this.editingId.set(developer.id);
+    this.errorMessage.set(null);
+    this.developerForm.patchValue({
+      name: developer.name,
+      country: developer.country,
+      website: developer.website
+    });
+
+    this.isFormModalOpen.set(true);
+  }
+
+  closeFormModal(): void{
+    this.isFormModalOpen.set(false);
+    this.editingId.set(null);
+  }
+
+  onSubmit(): void{
+    if(!this.authService.isAdmin() || this.developerForm.invalid) return;
+
+    const payload = this.developerForm.getRawValue();
+    const id = this.editingId();
+
+    if(id === null){
+      this.developerService.createDeveloper(payload).subscribe({
+        next: () =>{
+          this.loadPage(this.pageInfo().number);
+          this.closeFormModal();
+        },
+        error: (err) => this.errorMessage.set(err.error?.message || 'Error al crear el desarrolladora')
+      });
+    }else {
+      this.developerService.updateDeveloper(id,payload).subscribe({
+        next: () =>{
+          this.loadPage(this.pageInfo().number);
+          this.closeFormModal();
+        },
+        error: (err) => this.errorMessage.set(err.error?.message || 'Error al actualizar la desarrolladora')
+      });
+    }
+  }
+
+  askDelete(dev: DeveloperResponse): void{
+    if (!this.authService.isAdmin()) return;
+    this.errorMessage.set(null);
+    this.developerToDelete.set(dev);
+  }
+
+  confirmDelete(): void{
+    if(!this.authService.isAdmin()) return;
+    const target =  this.developerToDelete();
+    if(!target) return;
+
+    this.developerService.deleteDeveloper(target.id).subscribe({
+      next: () => {
+        this.developer.update(list => list.filter(g => g.id !== target.id));
+        this.developerToDelete.set(null);
+      },
+      error: (err) => this.errorMessage.set(err.error?.message || 'No se pudo eliminar la desarrolladora')
+    });
   }
 
 }

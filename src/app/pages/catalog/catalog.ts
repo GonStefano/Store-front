@@ -70,6 +70,7 @@ export class Catalog implements OnInit{
   }
 
   openCreateModal(): void{
+    if (!this.authService.isAdmin()) return;
     this.editingId.set(null);
     this.errorMessage.set(null);
     this.gameForm.reset({
@@ -85,6 +86,7 @@ export class Catalog implements OnInit{
   }
 
   openEditModal(game: VideogameResponse): void{
+    if (!this.authService.isAdmin()) return;
     this.editingId.set(game.id);
     this.errorMessage.set(null);
 
@@ -108,23 +110,23 @@ export class Catalog implements OnInit{
   }
 
   onSubmit(): void{
-    if(this.gameForm.invalid) return;
+    if (!this.authService.isAdmin() || this.gameForm.invalid) return;
 
     const payload = this.gameForm.getRawValue();
     const id = this.editingId();
 
     if(id === null) {
       this.videogameService.createVideogames(payload).subscribe({
-        next: (created) => {
-          this.videogames.update(list => [...list, created]);
+        next: () => {
+          this.loadPage(this.pageInfo().number);
           this.closeFormModal();
         },
         error: (err) => this.errorMessage.set(err.error?.message || 'Error al crear el videojuego.')
       });
     } else {
       this.videogameService.updateVideogame(id, payload).subscribe({
-        next: (updated) => {
-          this.videogames.update(list => list.map(g => g.id === id? updated : g));
+        next: () => {
+          this.loadPage(this.pageInfo().number);
           this.closeFormModal();
         },
         error: (err) => this.errorMessage.set(err.error?.message || 'Error al actualizar el videojuego.')
@@ -133,11 +135,13 @@ export class Catalog implements OnInit{
   }
 
   askDelete(game: VideogameResponse): void{
+    if (!this.authService.isAdmin()) return;
     this.errorMessage.set(null);
     this.gameToDelete.set(game);
   }
 
   confirmDelete(): void{
+    if (!this.authService.isAdmin()) return;
     const target = this.gameToDelete();
     if(!target) return;
 

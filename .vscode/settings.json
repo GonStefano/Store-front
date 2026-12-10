@@ -1,0 +1,46 @@
+{
+  // Ignorar carpetas generadas (caché de Angular, build y dependencias)
+  "files.watcherExclude": {
+    "**/.angular/**": true,
+    "**/dist/**": true,
+    "**/node_modules/**": true
+  },
+  "search.exclude": {
+    "**/.angular": true,
+    "**/dist": true,
+    "**/node_modules": true
+  },
+
+  // Guardar al cambiar de archivo/ventana en lugar de cada pocos segundos
+  "files.autoSave": "onFocusChange",
+
+  // Usar el TypeScript del proyecto (mismo que usa ng build)
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+
+  // Prettier como formateador del proyecto
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+
+  // Evitar que los snippets (ej. class="$1") corten las sugerencias al escribir
+  "editor.suggest.snippetsPreventQuickSuggestions": false,
+
+  // Evita que Angular escanee los >2.500 iconos de @lucide/angular en cada atributo HTML (~2.1s -> ~35ms)
+  "angular.suggest.autoImports": false,
+
+  // En HTML, los valores de atributos (class="...", [prop]="...", (click)="...") son "strings"
+  "[html]": {
+    "editor.quickSuggestions": {
+      "other": "on",
+      "comments": "off",
+      "strings": "on"
+    }
+  },
+  "[typescript]": {
+    "editor.quickSuggestions": {
+      "other": "on",
+      "comments": "off",
+      "strings": "off"
+    }
+  }
+}

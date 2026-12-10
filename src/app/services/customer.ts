@@ -22,4 +22,12 @@ export class Customer {
             params: buildPageParams(query)
         });
     }
+
+    updateCustomer(id: number, customer: CustomerRequest): Observable<CustomerResponse>{
+        return this.http.put<CustomerResponse>(`${this.apiUrl}/${id}`,customer);
+    }
+
+    deleteCustomer(id: number): Observable<void>{
+        return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    }
 }
