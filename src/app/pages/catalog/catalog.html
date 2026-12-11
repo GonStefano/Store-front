@@ -25,11 +25,31 @@
     <table class="w-full text-left border-collapse">
       <thead>
         <tr class="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-          <th class="py-3 px-4">Título</th>
-          <th class="py-3 px-4">Plataforma</th>
-          <th class="py-3 px-4">Género</th>
-          <th class="py-3 px-4">Estado</th>
-          <th class="py-3 px-4 text-right">Precio</th>
+          @for (col of sortableColumns; track col.field) {
+            <th
+              class="py-3 px-4"
+              [class.text-right]="col.alignRight"
+              [attr.aria-sort]="sortField() === col.field ? (sortDir() === 'asc' ? 'ascending' : 'descending') : 'none'"
+            >
+              <button
+                type="button"
+                (click)="toggleSort(col.field)"
+                class="inline-flex items-center gap-1 hover:text-zinc-900 transition cursor-pointer uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 rounded"
+                [class.text-zinc-900]="sortField() === col.field"
+              >
+                {{ col.label }}
+                @if (sortField() === col.field) {
+                  @if (sortDir() === 'asc') {
+                    <svg lucideArrowUp class="w-3.5 h-3.5" aria-hidden="true"></svg>
+                  } @else {
+                    <svg lucideArrowDown class="w-3.5 h-3.5" aria-hidden="true"></svg>
+                  }
+                } @else {
+                  <svg lucideArrowUpDown class="w-3.5 h-3.5 text-zinc-400" aria-hidden="true"></svg>
+                }
+              </button>
+            </th>
+          }
           @if (authService.isAdmin()) {
             <th class="py-3 px-4 text-right">Acciones</th>
           }

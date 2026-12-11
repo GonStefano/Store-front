@@ -5,11 +5,13 @@ import { Developer } from '../../services/developer';
 import { Pagination } from '../../pagination/pagination/pagination';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Modal } from '../../components/modal/modal';
-import { LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
+import { LucideArrowDown, LucideArrowUp, LucideArrowUpDown, LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
 import { AuthService } from '../../services/auth';
 
+type CatalogSortField = 'name' | 'country' | 'website' | 'gamesTitles'
+
 @Component({
-  imports: [Pagination, ReactiveFormsModule, Modal, LucidePlus, LucideTrash, LucidePencil],
+  imports: [Pagination, ReactiveFormsModule, Modal, LucidePlus, LucideTrash, LucidePencil, LucideArrowUp, LucideArrowDown, LucideArrowUpDown],
   selector: 'app-developers',
   templateUrl: './developers.html',
 })
@@ -30,6 +32,16 @@ export class Developers implements OnInit{
   editingId = signal<number | null>(null);
   developerToDelete = signal<DeveloperResponse | null>(null);
   errorMessage = signal<string | null>(null);
+  sortField = signal<CatalogSortField>('name');
+  sortDir = signal<'asc' | 'desc'>('asc');
+
+  readonly sortableColumns: readonly { field: CatalogSortField, label: string, alignRight?:boolean}[] =
+  [
+    { field: 'name', label: 'Nombre'},
+    { field: 'country', label: 'Pais'},
+    { field: 'website', label: 'Sitio web'},
+    { field: 'gamesTitles', label: 'Juegos'}
+  ];
 
   developerForm = this.fb.nonNullable.group({
     name: ['', Validators.required],
@@ -43,13 +55,22 @@ export class Developers implements OnInit{
 
   loadPage(page: number): void{
     this.developerService
-      .getAllDevelopers({ page, size: this.pageInfo().size})
+      .getAllDevelopers({ page, size: this.pageInfo().size, sort: `${this.sortField()},${this.sortDir}`})
       .subscribe({
         next: (res) => {
           this.developer.set(res.content);
           this.pageInfo.set(res.page);
         }
       })
+  }
+
+  toggleSort(field: CatalogSortField): void{
+    if(this.sortField() === field){
+      this.sortDir.update((dir) => (dir === 'asc' ? 'desc' : 'asc'));
+    } else {
+      this.sortField.set(field);
+      this.sortDir.set('asc');
+    }
   }
 
   openCreateModal(): void{

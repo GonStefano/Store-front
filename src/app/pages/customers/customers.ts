@@ -1,16 +1,18 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Customer } from '../../services/customer';
-import { CustomerRequest, CustomerResponse } from '../../models/customer.model';
+import { CustomerResponse } from '../../models/customer.model';
 import { PageMetadata } from '../../models/page.model';
 import { Pagination } from '../../pagination/pagination/pagination';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth';
 
 import { Modal } from '../../components/modal/modal';
-import { LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
+import { LucideArrowDown, LucideArrowUp, LucideArrowUpDown, LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
+
+type CatalogSortField = 'name' | 'email' | 'phonenumber' | 'registrationDate';
 
 @Component({
-  imports: [Pagination, ReactiveFormsModule , Modal, LucidePlus, LucideTrash, LucidePencil],
+  imports: [Pagination, ReactiveFormsModule , Modal, LucidePlus, LucideTrash, LucidePencil, LucideArrowUp, LucideArrowDown, LucideArrowUpDown],
   selector: 'app-customers',
   templateUrl: './customers.html',
 })
@@ -31,6 +33,16 @@ export class Customers implements OnInit{
   editingId= signal<number | null>(null);
   customerToDelete = signal<CustomerResponse | null>(null);
   errorMessage = signal<string | null>(null);
+  sortField = signal<CatalogSortField>('name');
+  sortDir = signal<'asc' | 'desc'>('asc');
+
+  readonly sortableColumns: readonly {  field: CatalogSortField; label: string; alignRight?: boolean}[]
+  = [
+    { field: 'name', label: 'Nombre'},
+    { field: 'email', label: 'Correo electronico'},
+    { field: 'phonenumber', label: 'Telefono'},
+    { field: 'registrationDate', label: 'Fecha de registro'}
+  ];
 
   customerForm = this.fb.nonNullable.group({
     name: ['', Validators.required],
@@ -43,7 +55,7 @@ export class Customers implements OnInit{
   }
 
   loadPage(page: number): void{
-    this.customerService.gelAllCustomer({ page, size: this.pageInfo().size })
+    this.customerService.gelAllCustomer({ page, size: this.pageInfo().size, sort: `${this.sortField()},${this.sortDir()}` })
       .subscribe({
         next: (res) => {
           this.customer.set(res.content);
@@ -51,6 +63,16 @@ export class Customers implements OnInit{
         },
         error: (err) => console.error('Error conectando con Spring Boot:',err)
       });
+  }
+
+  toggleSort(field: CatalogSortField): void{
+    if(this.sortField() === field){
+      this.sortDir.update((dir) => (dir === 'asc' ? 'desc' : 'asc'));
+    } else {
+      this.sortField.set(field);
+      this.sortDir.set('asc');
+    }
+    this.loadPage(0);
   }
 
   openCreateModal(): void{

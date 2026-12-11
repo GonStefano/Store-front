@@ -8,10 +8,22 @@ import { AuthService } from '../../services/auth';
 import { Developer } from '../../services/developer';
 import { DeveloperResponse } from '../../models/developer.model';
 import { Modal } from '../../components/modal/modal';
-import { LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
+import { LucideArrowDown, LucideArrowUp, LucideArrowUpDown, LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
+
+type CatalogSortField = 'title' | 'platform' | 'category' | 'stock' | 'price';
 
 @Component({
-  imports: [Pagination, ReactiveFormsModule, Modal, LucidePlus, LucideTrash, LucidePencil],
+  imports: [
+    Pagination,
+    ReactiveFormsModule,
+    Modal,
+    LucidePlus,
+    LucideTrash,
+    LucidePencil,
+    LucideArrowUp,
+    LucideArrowDown,
+    LucideArrowUpDown,
+  ],
   selector: 'app-catalog',
   templateUrl: './catalog.html',
 })
@@ -34,6 +46,16 @@ export class Catalog implements OnInit{
   editingId = signal<number | null>(null);
   gameToDelete = signal<VideogameResponse | null>(null);
   errorMessage = signal<string | null>(null);
+  sortField = signal<CatalogSortField>('title');
+  sortDir = signal<'asc' | 'desc'>('asc');
+
+  readonly sortableColumns: readonly { field: CatalogSortField; label: string; alignRight?: boolean }[] = [
+    { field: 'title', label: 'Título' },
+    { field: 'platform', label: 'Plataforma' },
+    { field: 'category', label: 'Género' },
+    { field: 'stock', label: 'Estado' },
+    { field: 'price', label: 'Precio', alignRight: true },
+  ];
 
   gameForm = this.fb.nonNullable.group({
     title: ['', Validators.required],
@@ -59,7 +81,11 @@ export class Catalog implements OnInit{
 
   loadPage(page: number): void{
     this.videogameService
-    .getAllVideogames({ page, size: this.pageInfo().size})
+    .getAllVideogames({
+      page,
+      size: this.pageInfo().size,
+      sort: `${this.sortField()},${this.sortDir()}`
+    })
     .subscribe({
       next: (res) => {
         this.videogames.set(res.content);
@@ -67,6 +93,16 @@ export class Catalog implements OnInit{
       },
       error: (err) => console.error('Error conectando con Spring Boot:', err)
     });
+  }
+
+  toggleSort(field: CatalogSortField): void {
+    if (this.sortField() === field) {
+      this.sortDir.update((dir) => (dir === 'asc' ? 'desc' : 'asc'));
+    } else {
+      this.sortField.set(field);
+      this.sortDir.set('asc');
+    }
+    this.loadPage(0);
   }
 
   openCreateModal(): void{
