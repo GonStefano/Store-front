@@ -4,9 +4,21 @@
     <div>
       <h1 class="text-2xl font-semibold tracking-tight text-zinc-900">Ventas</h1>
     </div>
-    <span class="text-xs font-medium text-zinc-500 bg-white border border-zinc-200 px-3 py-1.5 rounded-md tabular-nums">
-      {{ sale().length }} Ventas registrados
-    </span>
+    <div class="flex items-center gap-2">
+      <span class="text-xs font-medium text-zinc-500 bg-white border border-zinc-200 px-3 py-1.5 rounded-md tabular-nums">
+      {{ sale().length }} Ventas
+      </span>
+      @if (authService.isLoggedIn()) {
+        <button
+          type="button"
+          (click)="openCreateModal()"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition cursor-pointer"
+        >
+          <svg lucidePlus class="w-4 h-4"></svg>
+          Nueva venta
+        </button>
+      }
+    </div>
   </div>
 
   <!-- Tabla minimalista (mucho más limpia para gestión que tarjetas con degradados) -->
@@ -14,10 +26,46 @@
     <table class="w-full text-left border-collapse">
       <thead>
         <tr class="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-          <th class="py-3 px-4">Fecha de compra</th>
+          <th class="py-3 px-4" [attr.aria-sort]="sortField() === 'saleDate' ? (sortDir() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button
+              type="button"
+              (click)="toggleSort('saleDate')"
+              class="inline-flex items-center gap-1 hover:text-zinc-900 transition cursor-pointer uppercase"
+              [class.text-zinc-900]="sortField() === 'saleDate'"
+            >
+              Fecha
+              @if (sortField() === 'saleDate') {
+                @if (sortDir() === 'asc') {
+                  <svg lucideArrowUp class="w-3.5 h-3.5" aria-hidden="true"></svg>
+                } @else {
+                  <svg lucideArrowDown class="w-3.5 h-3.5" aria-hidden="true"></svg>
+                }
+              } @else {
+                <svg lucideArrowUpDown class="w-3.5 h-3.5 text-zinc-400" aria-hidden="true"></svg>
+              }
+            </button>
+          </th>
           <th class="py-3 px-4">Cliente</th>
-          <th class="py-3 px-4">Total</th>
-          <th class="py-3 px-4">VideoJuegos</th>
+          <th class="py-3 px-4">Artículos</th>
+          <th class="py-3 px-4 text-right" [attr.aria-sort]="sortField() === 'total' ? (sortDir() === 'asc' ?  'ascending' : 'descending') : 'none'">
+            <button
+              type="button"
+              (click)="toggleSort('total')"
+              class="inline-flex items-center gap-1 hover:text-zinc-900 transition cursor-pointer uppercase"
+              [class.text-zinc-900]="sortField() === 'total'"
+            >
+              Total
+              @if (sortField() === 'total') {
+                @if (sortDir() === 'asc') {
+                  <svg lucideArrowUp class="w-3.5 h-3.5" aria-hidden="true"></svg>
+                } @else {
+                  <svg lucideArrowDown class="w-3.5 h-3.5" aria-hidden="true"></svg>
+                }
+              } @else {
+                <svg lucideArrowUpDown class="w-3.5 h-3.5 text-zinc-400" aria-hidden="true"></svg>
+              }
+            </button>
+          </th>
         </tr>
       </thead>
       <tbody class="divide-y divide-zinc-100 text-sm">
@@ -29,12 +77,24 @@
                 {{ sal.customerName }}
               </span>
             </td>
-            <td class="py-3.5 px-4 text-zinc-500">{{ sal.total }}</td>
-            <td class="py-3.5 px-4">{{ sal.videogameTitles.length }}</td>
+            <td class="py-3.5 px-4">
+              <div class="flex flex-wrap gap-1.5">
+                @for (item of sal.items; track item.videogameId) {
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs bg-zinc-100 text-zinc-700">
+                    {{ item.videogameTitle }}
+                    <strong class="text-zinc-900">x{{ item.quantity }}</strong>
+                  </span>
+                }
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-right font-medium text-zinc-900
+             tabular-nums">
+             {{ sal.total.toFixed(2) }} €
+            </td>
           </tr>
         } @empty {
           <tr>
-            <td colspan="5" class="py-12 text-center text-sm text-zinc-500">
+            <td colspan="4" class="py-12 text-center text-sm text-zinc-500">
               No hay ventas registrados.
             </td>
           </tr>
@@ -42,5 +102,91 @@
       </tbody>
     </table>
   </div>
-  <app-pagination [page]="pageInfo()" itemLabel="desarrolladora" (pageChange)="loadPage($event)"/>
+  <app-pagination [page]="pageInfo()" itemLabel="ventas" (pageChange)="loadPage($event)"/>
 </div>
+
+
+<app-modal
+  [isOpen]="isFormModalOpen()"
+  title="Nueva venta"
+  description="Selecciona los videojuegos y las unidades a incluir en la venta."
+  (close)="closeFormModal()"
+>
+  @if (errorMessage()) {
+    <div class="mb-4 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <div class="space-y-4">
+    <div class="max-h-72 overflow-y-auto divide-y divide-zinc-100 border border-zinc-200 rounded-lg">
+      @for (game of availableGames(); track game.id) {
+        <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm">
+          <div class="min-w-0">
+            <p class="font-medium text-zinc-900 truncate">{{ game.title }}</p>
+            <p class="text-xs text-zinc-500">
+              {{ game.platform }} · {{ game.price.toFixed(2) }} € ·
+              <span [class.text-rose-600]="game.stock === 0">
+                {{ game.stock > 0 ? game.stock + ' en stock' : 'Agotado' }}
+              </span>
+            </p>
+          </div>
+        
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              (click)="changeQuantity(game,-1)"
+              [disabled]="getQuantity(game.id) === 0"
+              [attr.aria-label]="'Quitar una unidad de '+ game.title"
+              class="p-1.5 rounded-md border border-zinc-200 text-zinc-700 hover:bg-zinc-100 disabled:opacity-30 cursor-pointer"
+            >
+              <svg lucideMinus class="w-3.5 h-3.5"></svg>
+            </button>
+
+            <span class="w-6 text-center text-xs font-semibold tabular-nums">
+              {{ getQuantity(game.id) }}
+            </span>
+
+            <button
+              type="button"
+              (click)="changeQuantity(game, 1)"
+              [disabled]="game.stock === 0 || getQuantity(game.id) >= game.stock"
+              [attr.aria-label]="'Añadir una unidad de '+ game.title"
+              class="p-1.5 rounded-md border border-zinc-200 text-zinc-700 hover:bg-zinc-100 disabled:opacity-30 cursor-pointer"
+            >
+              <svg lucidePlus class="w-3.5 h-3.5"></svg>
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <p class="py-8 text-center text-xs text-zinc-500">No hay videojuegos disponibles.</p>
+      }
+    </div>
+
+    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-zinc-50 border border-zinc-200 text-sm">
+      <span class="text-xs text-zinc-600">
+        Artículos seleccionados: <strong class="text-zinc-900">{{ totalUnits() }}</strong>
+      </span>
+      <span class="font-semibold text-zinc-900 tabular-nums">
+        Total: {{ estimatedTotal().toFixed(2) }} €
+      </span>
+    </div>
+
+    <div class="pt-3 border-t border-zinc-100 flex justify-end gap-2">
+      <button 
+        type="button"
+        (click)="closeFormModal()"
+        class="px-4 py-2 rounded-lg border border-zinc-200 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition cursor-pointer">
+        Cancelar
+      </button>
+      <button
+      type="button"
+      (click)="onSubmit()"
+      [disabled]="cartItems().length === 0 || isSubmitting()"
+      class="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 text-white text-xs font-medium transition cursor-pointer"
+      >
+        {{ isSubmitting() ? 'Registrando...' : 'Confirmar venta' }}
+      </button>
+    </div>
+  </div>
+</app-modal>

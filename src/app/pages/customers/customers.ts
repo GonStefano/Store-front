@@ -9,7 +9,7 @@ import { AuthService } from '../../services/auth';
 import { Modal } from '../../components/modal/modal';
 import { LucideArrowDown, LucideArrowUp, LucideArrowUpDown, LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
 
-type CatalogSortField = 'name' | 'email' | 'phonenumber' | 'registrationDate';
+type CatalogSortField = 'name' | 'email' | 'phoneNumber' | 'registrationDate';
 
 @Component({
   imports: [Pagination, ReactiveFormsModule , Modal, LucidePlus, LucideTrash, LucidePencil, LucideArrowUp, LucideArrowDown, LucideArrowUpDown],
@@ -40,7 +40,7 @@ export class Customers implements OnInit{
   = [
     { field: 'name', label: 'Nombre'},
     { field: 'email', label: 'Correo electronico'},
-    { field: 'phonenumber', label: 'Telefono'},
+    { field: 'phoneNumber', label: 'Telefono'},
     { field: 'registrationDate', label: 'Fecha de registro'}
   ];
 

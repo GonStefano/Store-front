@@ -55,7 +55,7 @@ export class Developers implements OnInit{
 
   loadPage(page: number): void{
     this.developerService
-      .getAllDevelopers({ page, size: this.pageInfo().size, sort: `${this.sortField()},${this.sortDir}`})
+      .getAllDevelopers({ page, size: this.pageInfo().size, sort: `${this.sortField()},${this.sortDir()}`})
       .subscribe({
         next: (res) => {
           this.developer.set(res.content);
@@ -71,6 +71,7 @@ export class Developers implements OnInit{
       this.sortField.set(field);
       this.sortDir.set('asc');
     }
+    this.loadPage(0)
   }
 
   openCreateModal(): void{

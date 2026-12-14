@@ -1,26 +1,31 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Sale } from '../../services/sale';
-import { SaleResponse } from '../../models/sale.model';
+import { SaleItemRequest, SaleResponse } from '../../models/sale.model';
 import { PageMetadata } from '../../models/page.model';
 import { Pagination } from '../../pagination/pagination/pagination';
 import { AuthService } from '../../services/auth';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { Modal } from '../../components/modal/modal';
-import { LucideArrowDown, LucideArrowUp, LucideArrowUpDown, LucidePlus } from '@lucide/angular';
+import { LucideArrowDown, LucideArrowUp, LucideArrowUpDown, LucideMinus, LucidePlus } from '@lucide/angular';
+import { VideogameResponse } from '../../models/videogame.model';
+import { VideogameService } from '../../services/videogame';
 
-type CatalogSortField = 'saleDate' | 'customerName' | 'videogameTitles' | 'total';
+type SaleSortField = 'saleDate' | 'total';
 
 @Component({
-  imports: [Pagination, ReactiveFormsModule, Modal, LucidePlus, LucideArrowUp, LucideArrowDown, LucideArrowUpDown],
+  imports: [Pagination, ReactiveFormsModule, Modal, LucidePlus, LucideArrowUp, LucideArrowDown, LucideArrowUpDown, LucideMinus],
   selector: 'app-sales',
   templateUrl: './sales.html',
 })
 export class Sales implements OnInit{
   private saleService = inject(Sale);
-  private fb = inject(FormBuilder);
+  private videogameService = inject(VideogameService);
   private authService = inject(AuthService);
 
   sale = signal<SaleResponse[]>([]);
+  availableGames = signal<VideogameResponse[]>([]);
+  cartItems = signal<SaleItemRequest[]>([]);
+
   pageInfo = signal<PageMetadata>({
     size:12,
     number:0,
@@ -29,39 +34,28 @@ export class Sales implements OnInit{
   });
 
   isFormModalOpen = signal<boolean>(false);
+  isSubmitting = signal<boolean>(false);
   errorMessage = signal<string | null>(null);
-  sortFiel = signal<CatalogSortField>('saleDate');
+
+  sortField = signal<SaleSortField>('saleDate');
   sortDir = signal<'asc' | 'desc'>('asc');
 
-  saleForm = this.fb.nonNullable.group({
-    customerId: [0, Validators.required, Validators.min(1)],
-    videogamesId: this.fb.nonNullable.control<number[]>([],Validators.required),
+  totalUnits = computed(() =>
+    this.cartItems().reduce((sum, item) =>  sum + item.quantity, 0)
+  );
+
+  estimatedTotal = computed(() => {
+    const priceById = new Map(this.availableGames().map((g) => [g.id, g.price]));
+    return this.cartItems().reduce((sum,items) => sum + (priceById.get(items.videogameId) ?? 0) * items. quantity,0
+    );
   });
-
-  readonly sortableColumns: readonly { field: CatalogSortField, label: string, alignRight?: boolean}[]
-  = [
-    { field: 'saleDate', label: 'Fecha de venta'},
-    { field: 'customerName', label: 'Cliente'},
-    { field: 'videogameTitles', label: 'Videojuegos'},
-    { field: 'total', label: 'total'}
-  ];
-
-  toggleVideogame(gameId: number): void{
-    const control = this.saleForm.controls.videogamesId;
-    const current = control.value;
-    const next = current.includes(gameId)
-      ? current.filter((id) => id!== gameId) : [...current, gameId];
-
-    control.setValue(next);
-    control.markAsTouched();
-  };
 
   ngOnInit(): void {
     this.loadPage(0);
   }
 
   loadPage(page: number): void{
-    this.saleService.getAllSales({ page, size: this.pageInfo().size })
+    this.saleService.getAllSales({ page, size: this.pageInfo().size, sort: `${this.sortField()},${this.sortDir()}`})
       .subscribe({
         next: (res) => {
           this.sale.set(res.content);
@@ -71,31 +65,74 @@ export class Sales implements OnInit{
       });
   }
 
+  toggleSort(field: SaleSortField): void{
+    if (this.sortField() === field) {
+      this.sortDir.update((dir) => (dir === 'asc' ? 'desc' : 'asc'));
+    } else{
+      this.sortField.set(field);
+      this.sortDir.set('asc');
+    }
+    this.loadPage(0);
+  }
+
   openCreateModal(): void{
-    if(!this.authService.isAdmin()) return;
+    if(!this.authService.isLoggedIn()) return;
     this.errorMessage.set(null);
-    this.saleForm.reset({
-      customerId:0,
-      videogamesId:[]
+    this.cartItems.set([]);
+
+    this.videogameService.getAllVideogames({ page: 0, size:100}).subscribe({
+      next: (res) => this.availableGames.set(res.content),
+      error: () => this.errorMessage.set('No se pudo cargar el catálogo de juegos.')
     });
     this.isFormModalOpen.set(true);
   }
 
   closeFormModal(): void{
     this.isFormModalOpen.set(false);
+    this.cartItems.set([]);
+  }
+
+  getQuantity(videogameId: number): number{
+    return this.cartItems().find((i) => i.videogameId === videogameId)?.quantity ?? 0;
+  }
+
+  changeQuantity(game: VideogameResponse, delta: number): void{
+    this.cartItems.update((items) => {
+      const existing = items.find((i) => i.videogameId === game.id);
+      const nextQty = (existing?.quantity ?? 0)+delta;
+
+      if(nextQty <= 0){
+        return items.filter((i) => i.videogameId !== game.id);
+      }
+
+      if(nextQty > game.stock){
+        return items;
+      }
+
+      if(existing) {
+        return items.map((i) => i.videogameId === game.id ? {...i, quantity: nextQty} : i
+        );
+      }
+      return[...items, { videogameId: game.id, quantity: nextQty}];
+    });
   }
 
   onSubmit(): void{
-    if(!this.authService.isAdmin() || this.saleForm.invalid) return;
+    if(!this.authService.isLoggedIn() || this.cartItems().length === 0) return;
 
-    const payload = this.saleForm.getRawValue();
+    this.isSubmitting.set(true);
+    this.errorMessage.set(null);
 
-    this.saleService.createSale(payload).subscribe({
+    this.saleService.createSale({ items: this.cartItems() }).subscribe({
       next: () => {
-        this.loadPage(this.pageInfo().number);
-        this.closeFormModal()
+        this.isSubmitting.set(false);
+        this.loadPage(0);
+        this.closeFormModal();
       },
-      error: (err) => this.errorMessage.set(err.error?.message || 'Error al crear la venta')
+      error: (err) => {
+        this.isSubmitting.set(false);
+        this.errorMessage.set(err.error?.message || 'Error al registrar la venta.')
+      }
     });
   }
 }

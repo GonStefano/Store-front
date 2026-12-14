@@ -34,7 +34,7 @@
                 class="inline-flex items-center gap-1 hover:text-zinc-900 transition cursor-pointer uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 rounded"
                 [class.text-zinc-900]="sortField() === col.field"
               >
-                {{col.field}}
+                {{col.label}}
                 @if(sortField() === col.field){
                   @if (sortDir() === 'asc') {
                     <svg lucideArrowUp class="w-3.5 h-3.5" aria-hidden="true"></svg>
