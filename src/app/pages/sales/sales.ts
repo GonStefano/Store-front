@@ -6,6 +6,7 @@ import { Pagination } from '../../pagination/pagination/pagination';
 import { AuthService } from '../../services/auth';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Modal } from '../../components/modal/modal';
+import { extractApiError } from '../../utils/http-error';
 import { LucideArrowDown, LucideArrowUp, LucideArrowUpDown, LucideMinus, LucidePlus } from '@lucide/angular';
 import { VideogameResponse } from '../../models/videogame.model';
 import { VideogameService } from '../../services/videogame';
@@ -20,7 +21,7 @@ type SaleSortField = 'saleDate' | 'total';
 export class Sales implements OnInit{
   private saleService = inject(Sale);
   private videogameService = inject(VideogameService);
-  private authService = inject(AuthService);
+  authService = inject(AuthService);
 
   sale = signal<SaleResponse[]>([]);
   availableGames = signal<VideogameResponse[]>([]);
@@ -82,7 +83,7 @@ export class Sales implements OnInit{
 
     this.videogameService.getAllVideogames({ page: 0, size:100}).subscribe({
       next: (res) => this.availableGames.set(res.content),
-      error: () => this.errorMessage.set('No se pudo cargar el catálogo de juegos.')
+      error: (err) => this.errorMessage.set(extractApiError(err, 'No se pudo cargar el catálogo de juegos.'))
     });
     this.isFormModalOpen.set(true);
   }
@@ -131,7 +132,7 @@ export class Sales implements OnInit{
       },
       error: (err) => {
         this.isSubmitting.set(false);
-        this.errorMessage.set(err.error?.message || 'Error al registrar la venta.')
+        this.errorMessage.set(extractApiError(err, 'Error al registrar la venta.'));
       }
     });
   }

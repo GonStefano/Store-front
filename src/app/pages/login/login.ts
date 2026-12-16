@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth';
 import { Router } from '@angular/router';
+import { extractApiError } from '../../utils/http-error';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -32,9 +33,9 @@ export class Login {
         this.isLoading.set(false);
         this.router.navigate(['/catalog']);
       },
-      error: () => {
+      error: (err) => {
         this.isLoading.set(false);
-        this.errorMessage.set('Usuario o contraseña incorrectos.')
+        this.errorMessage.set(extractApiError(err, 'Usuario o contraseña incorrectos.'));
       }
     });
   }

@@ -6,7 +6,7 @@ export interface LoginRequest {
 export interface AdminUserCreateRequest {
     username: string;
     password: string;
-    rol: string;
+    rol: 'ADMIN' | 'EMPLOYEE';
 }
 
 // Lo que devuelve el backend en /auth/login
@@ -18,7 +18,7 @@ export interface TokenResponse {
 export interface UserResponse {
     id: number;
     username: string;
-    role: string;
+    role: 'ADMIN' | 'EMPLOYEE' | 'CUSTOMER';
 }
 
 // Estado completo del usuario en la app (token + perfil)

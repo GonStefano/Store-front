@@ -77,7 +77,7 @@ export const routes: Routes = [
           canActivate: [adminGuard],
           data: {
             menu: {
-              label: 'Inventario',
+              label: 'Administración',
               section: 'Gestión',
               order: 5,
               requiresAuth: true,

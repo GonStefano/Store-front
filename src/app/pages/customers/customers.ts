@@ -7,6 +7,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth';
 
 import { Modal } from '../../components/modal/modal';
+import { extractApiError } from '../../utils/http-error';
 import { LucideArrowDown, LucideArrowUp, LucideArrowUpDown, LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
 
 type CatalogSortField = 'name' | 'email' | 'phoneNumber' | 'registrationDate';
@@ -117,7 +118,7 @@ export class Customers implements OnInit{
           this.loadPage(this.pageInfo().number);
           this.closeFormModal();
         },
-        error: (err) => this.errorMessage.set(err.error?.message || 'Error al crear un cliente.')
+        error: (err) => this.errorMessage.set(extractApiError(err, 'Error al crear un cliente.'))
       });
     } else {
       this.customerService.updateCustomer(id,payload).subscribe({
@@ -125,7 +126,7 @@ export class Customers implements OnInit{
           this.loadPage(this.pageInfo().number);
           this.closeFormModal();
         },
-        error: (err) => this.errorMessage.set(err.error?.message || 'Error al actualizar el cliente.')
+        error: (err) => this.errorMessage.set(extractApiError(err, 'Error al actualizar el cliente.'))
       });
     }
   }
@@ -146,7 +147,7 @@ export class Customers implements OnInit{
         this.customer.update(list => list.filter(g => g.id !== target.id));
         this.customerToDelete.set(null);
       },
-      error: (err) => this.errorMessage.set(err.error?.message || 'No se puede eliminar este cliente')
+      error: (err) => this.errorMessage.set(extractApiError(err, 'No se puede eliminar este cliente.'))
     });
   }
 }

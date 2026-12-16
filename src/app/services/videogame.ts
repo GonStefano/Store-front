@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { VideogameRequest, VideogameResponse } from '../models/videogame.model';
-import { environment } from '../../environments/environment.development';
+import { environment } from '../../environments/environment';
 import { PageQuery, PageResponse } from '../models/page.model';
 import { buildPageParams } from '../utils/page-params';
 

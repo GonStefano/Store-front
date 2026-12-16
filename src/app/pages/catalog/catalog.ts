@@ -8,6 +8,7 @@ import { AuthService } from '../../services/auth';
 import { Developer } from '../../services/developer';
 import { DeveloperResponse } from '../../models/developer.model';
 import { Modal } from '../../components/modal/modal';
+import { extractApiError } from '../../utils/http-error';
 import { LucideArrowDown, LucideArrowUp, LucideArrowUpDown, LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
 
 type CatalogSortField = 'title' | 'platform' | 'category' | 'stock' | 'price';
@@ -157,7 +158,7 @@ export class Catalog implements OnInit{
           this.loadPage(this.pageInfo().number);
           this.closeFormModal();
         },
-        error: (err) => this.errorMessage.set(err.error?.message || 'Error al crear el videojuego.')
+        error: (err) => this.errorMessage.set(extractApiError(err, 'Error al crear el videojuego.'))
       });
     } else {
       this.videogameService.updateVideogame(id, payload).subscribe({
@@ -165,7 +166,7 @@ export class Catalog implements OnInit{
           this.loadPage(this.pageInfo().number);
           this.closeFormModal();
         },
-        error: (err) => this.errorMessage.set(err.error?.message || 'Error al actualizar el videojuego.')
+        error: (err) => this.errorMessage.set(extractApiError(err, 'Error al actualizar el videojuego.'))
       });
     }
   }
@@ -186,8 +187,8 @@ export class Catalog implements OnInit{
         this.videogames.update(list => list.filter(g => g.id !== target.id));
         this.gameToDelete.set(null);
       },
-      error: () => {
-        this.errorMessage.set('No se puede eliminar este juego porque tiene ventas asociadas.')
+      error: (err) => {
+        this.errorMessage.set(extractApiError(err, 'No se puede eliminar este juego porque tiene ventas asociadas.'));
       }
     });
   }

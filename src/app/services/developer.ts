@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { environment } from '../../environments/environment.development';
+import { environment } from '../../environments/environment';
 import { DeveloperRequest, DeveloperResponse } from '../models/developer.model';
 import { Observable } from 'rxjs';
 import { PageQuery, PageResponse } from '../models/page.model';

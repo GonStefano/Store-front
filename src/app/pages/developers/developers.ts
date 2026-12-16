@@ -5,6 +5,7 @@ import { Developer } from '../../services/developer';
 import { Pagination } from '../../pagination/pagination/pagination';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Modal } from '../../components/modal/modal';
+import { extractApiError } from '../../utils/http-error';
 import { LucideArrowDown, LucideArrowUp, LucideArrowUpDown, LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
 import { AuthService } from '../../services/auth';
 
@@ -18,7 +19,7 @@ type CatalogSortField = 'name' | 'country' | 'website' | 'gamesTitles'
 export class Developers implements OnInit{
   private developerService = inject(Developer);
   private fb = inject(FormBuilder);
-  private authService = inject(AuthService)
+  authService = inject(AuthService)
 
   developer = signal<DeveloperResponse[]>([]);
   pageInfo = signal<PageMetadata>({
@@ -60,7 +61,8 @@ export class Developers implements OnInit{
         next: (res) => {
           this.developer.set(res.content);
           this.pageInfo.set(res.page);
-        }
+        },
+        error: (err) => console.error('Error conectando con Spring Boot:', err)
       })
   }
 
@@ -116,7 +118,7 @@ export class Developers implements OnInit{
           this.loadPage(this.pageInfo().number);
           this.closeFormModal();
         },
-        error: (err) => this.errorMessage.set(err.error?.message || 'Error al crear el desarrolladora')
+        error: (err) => this.errorMessage.set(extractApiError(err, 'Error al crear la desarrolladora.'))
       });
     }else {
       this.developerService.updateDeveloper(id,payload).subscribe({
@@ -124,7 +126,7 @@ export class Developers implements OnInit{
           this.loadPage(this.pageInfo().number);
           this.closeFormModal();
         },
-        error: (err) => this.errorMessage.set(err.error?.message || 'Error al actualizar la desarrolladora')
+        error: (err) => this.errorMessage.set(extractApiError(err, 'Error al actualizar la desarrolladora.'))
       });
     }
   }
@@ -145,7 +147,7 @@ export class Developers implements OnInit{
         this.developer.update(list => list.filter(g => g.id !== target.id));
         this.developerToDelete.set(null);
       },
-      error: (err) => this.errorMessage.set(err.error?.message || 'No se pudo eliminar la desarrolladora')
+      error: (err) => this.errorMessage.set(extractApiError(err, 'No se pudo eliminar la desarrolladora.'))
     });
   }
 
