@@ -7,6 +7,7 @@ export interface SaleResponse {
 }
 
 export interface SaleRequest {
+    idCustomer: number;
     items: SaleItemRequest[];
 }
 

@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, numberAttribute, OnInit, signal } from '@angular/core';
 import { Sale } from '../../services/sale';
 import { SaleItemRequest, SaleResponse } from '../../models/sale.model';
 import { PageMetadata } from '../../models/page.model';
@@ -10,6 +10,8 @@ import { extractApiError } from '../../utils/http-error';
 import { LucideArrowDown, LucideArrowUp, LucideArrowUpDown, LucideMinus, LucidePlus } from '@lucide/angular';
 import { VideogameResponse } from '../../models/videogame.model';
 import { VideogameService } from '../../services/videogame';
+import { Customer } from '../../services/customer';
+import { CustomerResponse } from '../../models/customer.model';
 
 type SaleSortField = 'saleDate' | 'total';
 
@@ -21,8 +23,11 @@ type SaleSortField = 'saleDate' | 'total';
 export class Sales implements OnInit{
   private saleService = inject(Sale);
   private videogameService = inject(VideogameService);
+  private customerService = inject(Customer);
   authService = inject(AuthService);
 
+  avaibleCustomers = signal<CustomerResponse[]>([]);
+  selectedCustomerId = signal<number | null>(null);
   sale = signal<SaleResponse[]>([]);
   availableGames = signal<VideogameResponse[]>([]);
   cartItems = signal<SaleItemRequest[]>([]);
@@ -80,10 +85,16 @@ export class Sales implements OnInit{
     if(!this.authService.isLoggedIn()) return;
     this.errorMessage.set(null);
     this.cartItems.set([]);
+    this.selectedCustomerId.set(null);
 
     this.videogameService.getAllVideogames({ page: 0, size:100}).subscribe({
       next: (res) => this.availableGames.set(res.content),
       error: (err) => this.errorMessage.set(extractApiError(err, 'No se pudo cargar el catálogo de juegos.'))
+    });
+
+    this.customerService.gelAllCustomer({ page: 0, size: 100 }).subscribe({
+      next: (res) =>  this.avaibleCustomers.set(res.content),
+      error: (err) => this.errorMessage.set(extractApiError(err, 'No se pudo cargar la lista de clientes.'))
     });
     this.isFormModalOpen.set(true);
   }
@@ -91,6 +102,12 @@ export class Sales implements OnInit{
   closeFormModal(): void{
     this.isFormModalOpen.set(false);
     this.cartItems.set([]);
+    this.selectedCustomerId.set(null);
+  }
+
+  onCustomerChange(event: Event): void{
+    const value = (event.target as HTMLSelectElement).value;
+    this.selectedCustomerId.set(value ? Number(value) : null);
   }
 
   getQuantity(videogameId: number): number{
@@ -119,12 +136,13 @@ export class Sales implements OnInit{
   }
 
   onSubmit(): void{
-    if(!this.authService.isLoggedIn() || this.cartItems().length === 0) return;
+    const idCustomer = this.selectedCustomerId();
+    if(!this.authService.isLoggedIn() || idCustomer === null || this.cartItems().length === 0) return;
 
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
 
-    this.saleService.createSale({ items: this.cartItems() }).subscribe({
+    this.saleService.createSale({ idCustomer,  items: this.cartItems() }).subscribe({
       next: () => {
         this.isSubmitting.set(false);
         this.loadPage(0);

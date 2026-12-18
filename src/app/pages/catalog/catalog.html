@@ -9,7 +9,7 @@
       <span class="text-xs font-medium text-zinc-500 bg-white border border-zinc-200 px-3 py-1.5 mx-2 rounded-md tabular-nums">
         {{ videogames().length }} títulos
       </span>
-      @if (authService.isAdmin()) {
+      @if (authService.isLoggedIn()) {
         <button
         (click)="openCreateModal()"
         class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition cursor-pointer">
@@ -50,7 +50,7 @@
               </button>
             </th>
           }
-          @if (authService.isAdmin()) {
+          @if (authService.isLoggedIn()) {
             <th class="py-3 px-4 text-right">Acciones</th>
           }
         </tr>
@@ -81,7 +81,7 @@
             <td class="py-3.5 px-4 text-right font-medium text-zinc-900 tabular-nums">
               {{ game.price.toFixed(2) }} €
             </td>
-            @if (authService.isAdmin()) {
+            @if (authService.isLoggedIn()) {
               <td class="py-3.5 px-4 text-right">
                 <div class="inline-flex items-center justify-center gap-1">
                   <button
@@ -92,20 +92,22 @@
                   <svg lucidePencil class="w-4 h-4"></svg>
                   </button>
 
-                  <button
-                  type="button"
-                  (click)="askDelete(game)"
-                  [attr.aria-label]="'Eliminar '+game.title"
-                  class="p-1.5 rounded-md text-zinc-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-                    <svg lucideTrash class="w-4 h-4"></svg>
-                  </button>
+                  @if (authService.isAdmin()) {
+                    <button
+                    type="button"
+                    (click)="askDelete(game)"
+                    [attr.aria-label]="'Eliminar '+game.title"
+                    class="p-1.5 rounded-md text-zinc-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                      <svg lucideTrash class="w-4 h-4"></svg>
+                    </button>
+                  }
                 </div>
               </td>
             }
           </tr>
         } @empty {
           <tr>
-            <td [attr.colspan]="authService.isAdmin() ? 6 : 5" class="py-12 text-center text-sm text-zinc-500">
+            <td [attr.colspan]="authService.isLoggedIn() ? 6 : 5" class="py-12 text-center text-sm text-zinc-500">
               No hay videojuegos registrados todavía.
             </td>
           </tr>

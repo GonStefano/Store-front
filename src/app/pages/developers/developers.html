@@ -6,9 +6,9 @@
     </div>
     <div>
       <span class="text-xs font-medium text-zinc-500 bg-white border border-zinc-200 px-3 py-1.5 mx-2 rounded-md tabular-nums">
-        {{ developer().length }} desarrolladoras
+        {{ pageInfo().totalElements }} desarrolladoras
       </span>
-      @if (authService.isAdmin()) {
+      @if (authService.isLoggedIn()) {
         <button (click)="openCreateModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition cursor-pointer">
           <svg lucidePlus class="w-4 h-4"></svg>
           Nueva desarrolladora
@@ -48,7 +48,8 @@
 
             </th>
           }
-          @if (authService.isAdmin()) {
+          <th class="py-3 px-4">Juegos</th>
+          @if (authService.isLoggedIn()) {
             <th class="py-3 px-4 text-right">Acciones</th>
           }
         </tr>
@@ -64,22 +65,24 @@
             </td>
             <td class="py-3.5 px-4 text-zinc-500">{{ dev.website }}</td>
             <td class="py-3.5 px-4">{{ dev.gameTitles.length }}</td>
-            @if (authService.isAdmin()) {
+            @if (authService.isLoggedIn()) {
               <td class="py-3.5 px-4 text-right">
                 <div class="inline-flex items-center justify-center gap-1">
                   <button type="button" (click)="openEditModal(dev)" [attr.aria-label]="'Editar '+dev.name" class="p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition cursor-pointer">
                     <svg lucidePencil class="w-4 h-4"></svg>
                   </button>
-                  <button type="button" (click)="askDelete(dev)" [attr.aria-label]="'Eliminar '+dev.name" class="p-1.5 rounded-md text-zinc-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-                    <svg lucideTrash class="w-4 h-4"></svg>
-                  </button>
+                  @if (authService.isAdmin()) {
+                    <button type="button" (click)="askDelete(dev)" [attr.aria-label]="'Eliminar '+dev.name" class="p-1.5 rounded-md text-zinc-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                      <svg lucideTrash class="w-4 h-4"></svg>
+                    </button>
+                  }
                 </div>
               </td>
             }
           </tr>
         } @empty {
           <tr>
-            <td [attr.colspan]="authService.isAdmin() ? 5: 4" class="py-12 text-center text-sm text-zinc-500">
+            <td [attr.colspan]="authService.isLoggedIn() ? 5 : 4" class="py-12 text-center text-sm text-zinc-500">
               No hay desarrolladoras registrados.
             </td>
           </tr>
@@ -87,7 +90,7 @@
       </tbody>
     </table>
   </div>
-  <app-pagination [page]="pageInfo()" itemLabel="desarrolladora" (pageChange)="loadPage($event)"/>
+  <app-pagination [page]="pageInfo()" itemLabel="desarrolladoras" (pageChange)="loadPage($event)"/>
 </div>
 
 <app-modal
@@ -120,19 +123,19 @@
       Cancelar
     </button>
     <button type="submit" [disabled]="developerForm.invalid" class="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 text-white text-xs font-medium transition cursor-pointer">
-      {{ editingId() ? 'Guardar cambios' : 'Crear usuario'}}
+      {{ editingId() ? 'Guardar cambios' : 'Crear desarrolladora'}}
     </button>
   </div>
 </form>
 </app-modal>
 
-<app-modal [isOpen]="developerToDelete() !== null" title="Eliminar cliente" description="Esta acción no se puede deshacer" (close)="developerToDelete.set(null)">
+<app-modal [isOpen]="developerToDelete() !== null" title="Eliminar desarrolladora" description="Esta acción no se puede deshacer" (close)="developerToDelete.set(null)">
   @if (errorMessage()) {
     <div class="mb-4 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">{{errorMessage()}}</div>
   }
 
   <p class="text-sm text-zinc-600 mb-6">
-    ¿Seguro que quieres eliminar <span class="font-semibold text-zinc-900">{{ developerToDelete()?.name}}</span>
+    ¿Seguro que quieres eliminar? <span class="font-semibold text-zinc-900">{{ developerToDelete()?.name}}</span>
 
   <div class="flex justify-end gap-2">
     <button type="button" (click)="developerToDelete.set(null)" class="px-4 py-2 rounded-lg border border-zinc-200 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition cursor-pointer">

@@ -70,7 +70,7 @@ export class Catalog implements OnInit{
 
   ngOnInit(): void {
     this.loadPage(0);
-    if(this.authService.isAdmin()){
+    if(this.authService.isLoggedIn()){
       this.developerService.getAllDevelopers({ page:0, size: 100 }).subscribe({
         next: (res) => {
           this.developers.set(res.content);
@@ -107,7 +107,7 @@ export class Catalog implements OnInit{
   }
 
   openCreateModal(): void{
-    if (!this.authService.isAdmin()) return;
+    if (!this.authService.isLoggedIn()) return;
     this.editingId.set(null);
     this.errorMessage.set(null);
     this.gameForm.reset({
@@ -123,7 +123,7 @@ export class Catalog implements OnInit{
   }
 
   openEditModal(game: VideogameResponse): void{
-    if (!this.authService.isAdmin()) return;
+    if (!this.authService.isLoggedIn()) return;
     this.editingId.set(game.id);
     this.errorMessage.set(null);
 
@@ -147,7 +147,7 @@ export class Catalog implements OnInit{
   }
 
   onSubmit(): void{
-    if (!this.authService.isAdmin() || this.gameForm.invalid) return;
+    if (!this.authService.isLoggedIn() || this.gameForm.invalid) return;
 
     const payload = this.gameForm.getRawValue();
     const id = this.editingId();

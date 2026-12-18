@@ -34,11 +34,13 @@ export const routes: Routes = [
         {
           path: 'sales',
           component: Sales,
+          canActivate: [authGuard],
           data: {
             menu: {
               label: 'Ventas',
               section: 'Tienda',
               order: 2,
+              requiresAuth: true,
               icon: LucideShoppingBag
             } satisfies MenuMeta
           }

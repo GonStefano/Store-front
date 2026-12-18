@@ -9,7 +9,7 @@ import { extractApiError } from '../../utils/http-error';
 import { LucideArrowDown, LucideArrowUp, LucideArrowUpDown, LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
 import { AuthService } from '../../services/auth';
 
-type CatalogSortField = 'name' | 'country' | 'website' | 'gamesTitles'
+type CatalogSortField = 'name' | 'country' | 'website'
 
 @Component({
   imports: [Pagination, ReactiveFormsModule, Modal, LucidePlus, LucideTrash, LucidePencil, LucideArrowUp, LucideArrowDown, LucideArrowUpDown],
@@ -40,14 +40,13 @@ export class Developers implements OnInit{
   [
     { field: 'name', label: 'Nombre'},
     { field: 'country', label: 'Pais'},
-    { field: 'website', label: 'Sitio web'},
-    { field: 'gamesTitles', label: 'Juegos'}
+    { field: 'website', label: 'Sitio web'}
   ];
 
   developerForm = this.fb.nonNullable.group({
     name: ['', Validators.required],
     country: ['', Validators.required],
-    website: ['', Validators.required]
+    website: ['']
   });
 
   ngOnInit(): void {
@@ -77,7 +76,7 @@ export class Developers implements OnInit{
   }
 
   openCreateModal(): void{
-    if(!this.authService.isAdmin()) return;
+    if(!this.authService.isLoggedIn()) return;
     this.editingId.set(null);
     this.errorMessage.set(null);
     this.developerForm.reset({
@@ -89,7 +88,7 @@ export class Developers implements OnInit{
   }
 
   openEditModal(developer:DeveloperResponse): void{
-    if(!this.authService.isAdmin()) return;
+    if(!this.authService.isLoggedIn()) return;
     this.editingId.set(developer.id);
     this.errorMessage.set(null);
     this.developerForm.patchValue({
@@ -107,7 +106,7 @@ export class Developers implements OnInit{
   }
 
   onSubmit(): void{
-    if(!this.authService.isAdmin() || this.developerForm.invalid) return;
+    if(!this.authService.isLoggedIn() || this.developerForm.invalid) return;
 
     const payload = this.developerForm.getRawValue();
     const id = this.editingId();

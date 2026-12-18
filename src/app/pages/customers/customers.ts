@@ -77,7 +77,7 @@ export class Customers implements OnInit{
   }
 
   openCreateModal(): void{
-    if(!this.authService.isAdmin()) return;
+    if(!this.authService.isLoggedIn()) return;
     this.editingId.set(null);
     this.errorMessage.set(null);
     this.customerForm.reset({
@@ -89,7 +89,7 @@ export class Customers implements OnInit{
   }
 
   openEditModal(customer: CustomerResponse): void{
-    if(!this.authService.isAdmin()) return;
+    if(!this.authService.isLoggedIn()) return;
     this.editingId.set(customer.id);
     this.errorMessage.set(null);
 
@@ -107,7 +107,7 @@ export class Customers implements OnInit{
   }
 
   onSubmit(): void{
-    if(!this.authService.isAdmin() || this.customerForm.invalid) return;
+    if(!this.authService.isLoggedIn() || this.customerForm.invalid) return;
 
     const payload = this.customerForm.getRawValue();
     const id = this.editingId();
