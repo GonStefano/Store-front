@@ -10,7 +10,7 @@ import { Modal } from '../../components/modal/modal';
 import { extractApiError } from '../../utils/http-error';
 import { LucideArrowDown, LucideArrowUp, LucideArrowUpDown, LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
 
-type CatalogSortField = 'name' | 'email' | 'phoneNumber' | 'registrationDate';
+type CustomerSortField = 'name' | 'email' | 'phoneNumber' | 'registrationDate';
 
 @Component({
   imports: [Pagination, ReactiveFormsModule , Modal, LucidePlus, LucideTrash, LucidePencil, LucideArrowUp, LucideArrowDown, LucideArrowUpDown],
@@ -34,10 +34,10 @@ export class Customers implements OnInit{
   editingId= signal<number | null>(null);
   customerToDelete = signal<CustomerResponse | null>(null);
   errorMessage = signal<string | null>(null);
-  sortField = signal<CatalogSortField>('name');
+  sortField = signal<CustomerSortField>('name');
   sortDir = signal<'asc' | 'desc'>('asc');
 
-  readonly sortableColumns: readonly {  field: CatalogSortField; label: string; alignRight?: boolean}[]
+  readonly sortableColumns: readonly {  field: CustomerSortField; label: string; alignRight?: boolean}[]
   = [
     { field: 'name', label: 'Nombre'},
     { field: 'email', label: 'Correo electronico'},
@@ -66,7 +66,7 @@ export class Customers implements OnInit{
       });
   }
 
-  toggleSort(field: CatalogSortField): void{
+  toggleSort(field: CustomerSortField): void{
     if(this.sortField() === field){
       this.sortDir.update((dir) => (dir === 'asc' ? 'desc' : 'asc'));
     } else {

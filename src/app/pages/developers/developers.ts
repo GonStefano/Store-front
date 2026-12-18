@@ -9,7 +9,7 @@ import { extractApiError } from '../../utils/http-error';
 import { LucideArrowDown, LucideArrowUp, LucideArrowUpDown, LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
 import { AuthService } from '../../services/auth';
 
-type CatalogSortField = 'name' | 'country' | 'website'
+type DeveloperSortField = 'name' | 'country' | 'website'
 
 @Component({
   imports: [Pagination, ReactiveFormsModule, Modal, LucidePlus, LucideTrash, LucidePencil, LucideArrowUp, LucideArrowDown, LucideArrowUpDown],
@@ -33,10 +33,10 @@ export class Developers implements OnInit{
   editingId = signal<number | null>(null);
   developerToDelete = signal<DeveloperResponse | null>(null);
   errorMessage = signal<string | null>(null);
-  sortField = signal<CatalogSortField>('name');
+  sortField = signal<DeveloperSortField>('name');
   sortDir = signal<'asc' | 'desc'>('asc');
 
-  readonly sortableColumns: readonly { field: CatalogSortField, label: string, alignRight?:boolean}[] =
+  readonly sortableColumns: readonly { field: DeveloperSortField, label: string, alignRight?:boolean}[] =
   [
     { field: 'name', label: 'Nombre'},
     { field: 'country', label: 'Pais'},
@@ -65,7 +65,7 @@ export class Developers implements OnInit{
       })
   }
 
-  toggleSort(field: CatalogSortField): void{
+  toggleSort(field: DeveloperSortField): void{
     if(this.sortField() === field){
       this.sortDir.update((dir) => (dir === 'asc' ? 'desc' : 'asc'));
     } else {
