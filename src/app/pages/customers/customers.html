@@ -6,7 +6,7 @@
     </div>
     <div>
       <span class="text-xs font-medium text-zinc-500 bg-white border border-zinc-200 px-3 py-1.5 mx-2 rounded-md tabular-nums">
-        {{ customer().length }} Clientes
+        {{ pageInfo().totalElements }} Clientes
       </span>
 
       @if (authService.isLoggedIn()) {
@@ -97,13 +97,13 @@
       </tbody>
     </table>
   </div>
-  <app-pagination [page]="pageInfo()" itemLabel="desarrolladora" (pageChange)="loadPage($event)"/>
+  <app-pagination [page]="pageInfo()" itemLabel="clientes" (pageChange)="loadPage($event)"/>
 </div>
 
 <app-modal
 [isOpen]="isFormModalOpen()"
 [title]="editingId() ? 'Editar cliente' : 'Nuevo cliente'"
-[description]="editingId() ? 'Modifica los datos del cliente': 'Crea un cliente'"
+[description]="editingId() ? 'Modifica los datos del cliente': 'Crear un cliente'"
 (close)="closeFormModal()">
 @if (errorMessage()) {
   <div class="mb-4 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
@@ -129,7 +129,7 @@
       Cancelar
     </button>
     <button type="submit" [disabled]="customerForm.invalid" class="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 text-white text-xs font-medium transition cursor-pointer">
-      {{ editingId() ? 'Guardar cambios' : 'Crear usuario'}}
+      {{ editingId() ? 'Guardar cambios' : 'Crear cliente'}}
     </button>
   </div>
 </form>

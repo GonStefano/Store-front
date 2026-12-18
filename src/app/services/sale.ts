@@ -13,8 +13,8 @@ export class Sale {
     private http = inject(HttpClient);
     private apiUrl = `${environment.apiUrl}/sale`;
 
-    createSale(sale: SaleRequest): Observable<SaleResponse> {
-        return this.http.post<SaleResponse>(this.apiUrl, sale)
+    createSale(sale: SaleRequest): Observable<void> {
+        return this.http.post<void>(this.apiUrl, sale)
     }
 
     getAllSales(query: PageQuery = {}): Observable<PageResponse<SaleResponse>>{

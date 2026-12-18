@@ -1,4 +1,4 @@
-import { Component, computed, inject, numberAttribute, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Sale } from '../../services/sale';
 import { SaleItemRequest, SaleResponse } from '../../models/sale.model';
 import { PageMetadata } from '../../models/page.model';
@@ -123,7 +123,7 @@ export class Sales implements OnInit{
         return items.filter((i) => i.videogameId !== game.id);
       }
 
-      if(nextQty > game.stock){
+      if(nextQty > Math.min(game.stock, 10)){
         return items;
       }
 

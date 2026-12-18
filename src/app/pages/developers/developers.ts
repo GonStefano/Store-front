@@ -143,7 +143,10 @@ export class Developers implements OnInit{
 
     this.developerService.deleteDeveloper(target.id).subscribe({
       next: () => {
-        this.developer.update(list => list.filter(g => g.id !== target.id));
+        const nextPage = this.developer().length === 1 && this.pageInfo().number > 0
+          ? this.pageInfo().number - 1
+          : this.pageInfo().number;
+        this.loadPage(nextPage);
         this.developerToDelete.set(null);
       },
       error: (err) => this.errorMessage.set(extractApiError(err, 'No se pudo eliminar la desarrolladora.'))

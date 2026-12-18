@@ -1,5 +1,6 @@
 <div class="min-h-screen flex bg-zinc-50 text-zinc-900">
-  <aside class="w-64 bg-white border border-zinc-200 flex flex-col justify-between top-0 h-screen shrink-0">
+  <aside class="w-64 bg-white border-r border-zinc-200 flex flex-col
+      justify-between sticky top-0 h-screen shrink-0">
     <div>
       <div class="h-16 px-5 flex items-center gap-3 border-b border-zinc-100">
         <div class="w-7 h-7 rounded-md bg-zinc-900 text-white flex items-center justify-center text-xs font-semibold tracking-tight">
@@ -32,8 +33,9 @@
           </div>
         }
       </nav>
+    </div>
 
-      <div class="p-3 border-t border-zinc-100">
+    <div class="p-3 border-t border-zinc-100">
         @if ( (authService.isLoggedIn())) {
           <div class="flex items-center justify-between gap-2 px-2 py-1.5">
             <div class="flex items-center justify-center gap-2.5 min-w-0">
@@ -59,7 +61,6 @@
             Iniciar sesión
           </a>
         }
-      </div>
     </div>
   </aside>
   <main class="flex-1 min-w-0 p-8 lg:p-10">

@@ -6,7 +6,7 @@
     </div>
     <div class="flex items-center gap-2">
       <span class="text-xs font-medium text-zinc-500 bg-white border border-zinc-200 px-3 py-1.5 rounded-md tabular-nums">
-      {{ sale().length }} Ventas
+      {{ pageInfo().totalElements }} Ventas
       </span>
       @if (authService.isLoggedIn()) {
         <button
@@ -165,7 +165,7 @@
             <button
               type="button"
               (click)="changeQuantity(game, 1)"
-              [disabled]="game.stock === 0 || getQuantity(game.id) >= game.stock"
+              [disabled]="game.stock === 0 || getQuantity(game.id) >= game.stock  || getQuantity(game.id)  >= 10"
               [attr.aria-label]="'Añadir una unidad de '+ game.title"
               class="p-1.5 rounded-md border border-zinc-200 text-zinc-700 hover:bg-zinc-100 disabled:opacity-30 cursor-pointer"
             >

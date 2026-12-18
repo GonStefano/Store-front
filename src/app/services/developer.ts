@@ -13,8 +13,8 @@ export class Developer {
     private http = inject(HttpClient);
     private apiUrl = `${environment.apiUrl}/developer`;
 
-    createDeveloper(req : DeveloperRequest): Observable<DeveloperResponse>{
-        return this.http.post<DeveloperResponse>(this.apiUrl, req);
+    createDeveloper(req : DeveloperRequest): Observable<void>{
+        return this.http.post<void>(this.apiUrl, req);
     }
 
     getAllDevelopers(query: PageQuery = {}): Observable<PageResponse<DeveloperResponse>> {

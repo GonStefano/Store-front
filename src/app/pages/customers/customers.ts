@@ -47,7 +47,7 @@ export class Customers implements OnInit{
 
   customerForm = this.fb.nonNullable.group({
     name: ['', Validators.required],
-    email: ['',  Validators.required],
+    email: ['',  [Validators.required, Validators.email]],
     phoneNumber: ['', Validators.required]
   })
   
@@ -144,7 +144,10 @@ export class Customers implements OnInit{
 
     this.customerService.deleteCustomer(target.id).subscribe({
       next: () => {
-        this.customer.update(list => list.filter(g => g.id !== target.id));
+        const nextPage = this.customer().length === 1 && this.pageInfo().number > 0
+          ? this.pageInfo().number - 1
+          : this.pageInfo().number;
+        this.loadPage(nextPage);
         this.customerToDelete.set(null);
       },
       error: (err) => this.errorMessage.set(extractApiError(err, 'No se puede eliminar este cliente.'))

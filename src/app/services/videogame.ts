@@ -13,8 +13,8 @@ export class VideogameService {
     private http = inject(HttpClient);
     private apiUrl = `${environment.apiUrl}/videogame`;
 
-    createVideogames(game: VideogameRequest): Observable<VideogameResponse> {
-        return this.http.post<VideogameResponse>(this.apiUrl, game);
+    createVideogames(game: VideogameRequest): Observable<void> {
+        return this.http.post<void>(this.apiUrl, game);
     }
 
     getAllVideogames(query: PageQuery = {}): Observable<PageResponse<VideogameResponse>> {
@@ -47,7 +47,7 @@ export class VideogameService {
         return this.http.delete<void>(`${this.apiUrl}/${id}`);
     }
 
-    updateVideogame(id: number, game: VideogameRequest): Observable<VideogameResponse>{
-        return this.http.put<VideogameResponse>(`${this.apiUrl}/${id}`,game);
+    updateVideogame(id: number, game: VideogameRequest): Observable<void>{
+        return this.http.put<void>(`${this.apiUrl}/${id}`,game);
     }
 }

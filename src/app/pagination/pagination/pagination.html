@@ -1,14 +1,15 @@
 @if (page().totalPages > 0) {
-          <div class="mt-8 flex items-center justify-center gap-4">
+          <div class="mt-6 flex items-center justify-center gap-4">
             <button
               type="button"
               (click)="pageChange.emit(page().number - 1)"
               [disabled]="isFirst()"
-              class="px-4 py-2 rounded bg-slate-800 border border-slate-700 disabled:opacity-40 text-white">
+              class="px-3.5 py-1.5 rounded-lg bg-white border border-zinc-200 text-xs font-medium text-zinc-700
+          hover:bg-zinc-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
               Anterior
             </button>
     
-            <span class="text-sm text-slate-300">
+            <span class="text-xs font-medium text-zinc-600 tabular-nums">
               Página {{ page().number + 1 }} de {{ page().totalPages }}
               ({{ page().totalElements }} {{ itemLabel() }})
             </span>
@@ -17,7 +18,7 @@
               type="button"
               (click)="pageChange.emit(page().number + 1)"
               [disabled]="isLast()"
-              class="px-4 py-2 rounded bg-slate-800 border border-slate-700 disabled:opacity-40 text-white">
+              class="px-3.5 py-1.5 rounded-lg bg-white border border-zinc-200 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
               Siguiente
             </button>
           </div>

@@ -60,9 +60,9 @@ export class Catalog implements OnInit{
 
   gameForm = this.fb.nonNullable.group({
     title: ['', Validators.required],
-    platform: ['PS5', Validators.required],
+    platform: ['PlayStation 5', Validators.required],
     category: ['', Validators.required],
-    price: [0, [Validators.required, Validators.min(0)]],
+    price: [0.01, [Validators.required, Validators.min(0.01)]],
     stock: [1, [Validators.required, Validators.min(0)]],
     releaseDate: ['', Validators.required],
     developerId: [0, [Validators.required, Validators.min(1)]]
@@ -112,9 +112,9 @@ export class Catalog implements OnInit{
     this.errorMessage.set(null);
     this.gameForm.reset({
       title: '',
-      platform: 'PS5',
+      platform: 'PlayStation 5',
       category: '',
-      price: 0,
+      price: 0.01,
       stock: 1,
       releaseDate: '',
       developerId: 0
@@ -184,7 +184,10 @@ export class Catalog implements OnInit{
 
     this.videogameService.deleteVideogame(target.id).subscribe({
       next: () => {
-        this.videogames.update(list => list.filter(g => g.id !== target.id));
+        const nextPage = this.videogames().length === 1 && this.pageInfo().number > 0
+          ? this.pageInfo().number - 1
+          : this.pageInfo().number;
+        this.loadPage(nextPage);
         this.gameToDelete.set(null);
       },
       error: (err) => {

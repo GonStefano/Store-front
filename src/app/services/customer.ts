@@ -13,8 +13,8 @@ export class Customer {
     private http = inject(HttpClient);
     private apiUrl = `${environment.apiUrl}/customer`;
 
-    createCustomer(customer: CustomerRequest): Observable<CustomerResponse>{
-        return this.http.post<CustomerResponse>(this.apiUrl, customer);
+    createCustomer(customer: CustomerRequest): Observable<void>{
+        return this.http.post<void>(this.apiUrl, customer);
     }
 
     gelAllCustomer(query: PageQuery = {}): Observable<PageResponse<CustomerResponse>>{
@@ -23,8 +23,8 @@ export class Customer {
         });
     }
 
-    updateCustomer(id: number, customer: CustomerRequest): Observable<CustomerResponse>{
-        return this.http.put<CustomerResponse>(`${this.apiUrl}/${id}`,customer);
+    updateCustomer(id: number, customer: CustomerRequest): Observable<void>{
+        return this.http.put<void>(`${this.apiUrl}/${id}`,customer);
     }
 
     deleteCustomer(id: number): Observable<void>{

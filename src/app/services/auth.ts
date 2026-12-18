@@ -40,6 +40,12 @@ export class AuthService {
 
     private loadUserFromStorage(): AuthResponse | null {
         const saved = localStorage.getItem(this.STORAGE_KEY);
-        return saved ? JSON.parse(saved) : null;
+        if (!saved) return null;
+        try {
+            return JSON.parse(saved) as AuthResponse;
+        } catch {
+            localStorage.removeItem(this.STORAGE_KEY);
+            return null;
+        }
     }
 }
